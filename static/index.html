@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>План</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <h1 class="brand-title">План</h1>
+      <div class="topbar-actions">
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn is-active" data-tab="calendar" type="button">Календарь</button>
+          <button class="tab-btn" data-tab="review" type="button">Темп</button>
+        </nav>
+        <button class="btn" id="btnToday" type="button">Сегодня</button>
+        <button class="btn btn-icon" id="btnTheme" type="button" title="Сменить тему">☀</button>
+      </div>
+    </header>
+
+    <main id="tabCalendar" class="tab-panel">
+      <div class="calendar-layout">
+        <section class="panel calendar-panel">
+          <div class="cal-header">
+            <button class="btn btn-icon" id="btnPrevMonth" type="button" aria-label="Предыдущий месяц">←</button>
+            <h2 class="cal-title" id="monthTitle">—</h2>
+            <button class="btn btn-icon" id="btnNextMonth" type="button" aria-label="Следующий месяц">→</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </section>
+
+        <section class="panel day-panel" id="dayPanel">
+          <div class="overdue-line hidden" id="overdueLine">
+            <span id="overdueText"></span>
+            <button class="link-btn" id="btnCarryOverdue" type="button">Перенести на сегодня</button>
+          </div>
+
+          <div class="day-header">
+            <h2 class="day-title" id="dayTitle">—</h2>
+            <span class="day-count" id="dayCount"></span>
+          </div>
+
+          <div class="task-list" id="taskList"></div>
+
+          <form class="quick-add" id="addTaskForm">
+            <div class="quick-add-row">
+              <input type="text" id="addTitle" placeholder="+ Добавить дело..." required>
+              <button class="btn btn-icon btn-ghost" id="btnAddOpts" type="button" title="Дополнительно">⋯</button>
+              <button class="btn btn-icon btn-primary" id="btnAddSubmit" type="submit" title="Добавить дело" aria-label="Добавить дело">+</button>
+            </div>
+            <div class="quick-add-opts hidden" id="addOpts">
+              <select id="addGoal" title="Направление"></select>
+              <label class="inline-check">
+                <input type="checkbox" id="addUrgent"> Срочно
+              </label>
+              <input type="text" id="addNote" placeholder="Заметка (необязательно)">
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <section id="tabReview" class="tab-panel hidden">
+      <div class="review-layout">
+        <div class="panel">
+          <div class="review-head">
+            <h2>Темп</h2>
+            <button class="btn btn-primary" id="btnCopySummary" type="button">Скопировать сводку</button>
+          </div>
+          <div class="review-metrics" id="reviewMetrics"></div>
+          <pre class="summary-box hidden" id="summaryFallback"></pre>
+        </div>
+
+        <div class="panel">
+          <h3>Прогресс по целям</h3>
+          <div id="goalsProgress" class="goals-progress"></div>
+        </div>
+
+        <div class="panel hidden" id="movedPanel">
+          <h3>Переносились</h3>
+          <div id="topMovedList" class="moved-list"></div>
+        </div>
+
+        <div class="ref-stack" id="referenceStack"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
