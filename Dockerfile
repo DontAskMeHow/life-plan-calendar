@@ -3,6 +3,7 @@ FROM python:3.12-slim
 WORKDIR /app
 
 COPY server.py ./
+COPY health_store.py ./
 COPY static ./static
 COPY data/calendar.example.json ./data/calendar.example.json
 

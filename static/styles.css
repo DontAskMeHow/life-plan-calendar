@@ -675,6 +675,7 @@ body.theme-light .btn-ok {
 }
 
 input[type="text"],
+input[type="number"],
 input[type="date"],
 textarea,
 select {
@@ -871,12 +872,431 @@ details.ref-item ul {
   color: #fff;
 }
 
+/* Food & Sport Tabs */
+.health-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.food-date-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.food-cardio-badge {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ok);
+  background: rgba(63, 185, 80, 0.12);
+  border: 1px solid rgba(63, 185, 80, 0.4);
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+.food-bars-panel,
+.combo-panel {
+  margin-bottom: 14px;
+}
+
+.macro-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.macro-bar-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.macro-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.macro-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.macro-val {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.section-subhead {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.combo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.health-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 1.15fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.food-filter-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.weight-box {
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.weight-box-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.muted-text {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.weight-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.weight-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.weight-input-wrap input {
+  width: 84px;
+}
+
+.mult-chips {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.weight-preview {
+  font-size: 12.5px;
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.food-catalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 430px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.food-card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.food-card:hover {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+
+.food-card.is-selected {
+  border-color: var(--accent);
+  background: rgba(47, 129, 247, 0.12);
+}
+
+.food-card-main {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.food-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.food-card-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.food-card-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.food-card-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.food-card-del {
+  align-self: flex-start;
+  margin: 4px 4px 0 0;
+}
+
+.food-extra-forms {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mini-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mini-form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mini-form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mini-form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mini-form-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.food-log-list,
+.meas-list,
+.workout-history {
+  display: flex;
+  flex-direction: column;
+}
+
+.food-log-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 2px;
+  border-top: 1px solid var(--line);
+}
+
+.food-log-row:first-child {
+  border-top: none;
+}
+
+.food-log-info {
+  min-width: 0;
+}
+
+.food-log-name {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.food-log-macros {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Sport Tab */
+.sport-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#tabSport > .panel {
+  margin-bottom: 16px;
+}
+
+.sport-mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sport-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.exercise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exercise-row {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.exercise-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.sport-right-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.meas-form {
+  display: grid;
+  grid-template-columns: 1.1fr 0.8fr 0.8fr 1.2fr auto;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.workout-row {
+  padding: 10px 2px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workout-row:first-child {
+  border-top: none;
+}
+
+.workout-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.workout-row-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+}
+
+.badge-strength {
+  color: var(--accent);
+  border-color: rgba(47, 129, 247, 0.45);
+  background: rgba(47, 129, 247, 0.12);
+}
+
+.badge-cardio {
+  color: var(--ok);
+  border-color: rgba(63, 185, 80, 0.45);
+  background: rgba(63, 185, 80, 0.12);
+}
+
+.workout-ex-summary {
+  font-size: 12px;
+  color: var(--fg);
+  opacity: 0.85;
+}
+
 @media (max-width: 900px) {
-  .calendar-layout {
+  .calendar-layout,
+  .health-layout {
     grid-template-columns: 1fr;
   }
-  .review-metrics {
+  .macro-bars {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .review-metrics,
+  .sport-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .meas-form {
+    grid-template-columns: 1fr 1fr;
   }
   .task-quick-actions {
     opacity: 1;
@@ -889,6 +1309,19 @@ details.ref-item ul {
   }
   .panel {
     padding: 14px 12px;
+  }
+  .topbar-actions {
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 5px 9px;
+    font-size: 12.5px;
+  }
+  .food-catalog,
+  .mini-form-grid,
+  .mini-form-grid-2,
+  .mini-form-grid-3 {
+    grid-template-columns: 1fr;
   }
   .cal-cell {
     min-height: 48px;

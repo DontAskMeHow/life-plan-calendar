@@ -21,6 +21,7 @@
     reference: {},
     tasks: [],
     stats: {},
+    healthStats: {},
     expandedId: null,
     editingId: null,
     movingId: null,
@@ -56,6 +57,8 @@
     addUrgent: document.getElementById("addUrgent"),
     addNote: document.getElementById("addNote"),
     tabCalendar: document.getElementById("tabCalendar"),
+    tabFood: document.getElementById("tabFood"),
+    tabSport: document.getElementById("tabSport"),
     tabReview: document.getElementById("tabReview"),
     reviewMetrics: document.getElementById("reviewMetrics"),
     goalsProgress: document.getElementById("goalsProgress"),
@@ -118,13 +121,9 @@
     return curYear && y !== curYear ? `${d}.${m}.${y}` : `${d}.${m}`;
   }
 
-  function defaultGoalId() {
-    return Object.keys(state.goals)[0] || "G01";
-  }
-
   function deriveCategoryForGoal(goalId) {
-    const goal = state.goals[goalId];
-    if (goal && goal.category) return goal.category;
+    if (goalId === "G06") return "sport";
+    if (goalId === "G07" || goalId === "G08") return "bg";
     return "critical";
   }
 
@@ -222,6 +221,7 @@
     state.reference = data.reference || {};
     state.tasks = data.tasks || [];
     state.stats = data.stats || {};
+    state.healthStats = data.health_stats || {};
 
     if (!preserveSelection || !state.selectedDate) {
       state.selectedDate = state.today;
@@ -235,7 +235,7 @@
   }
 
   function populateGoalSelect() {
-    const prev = els.addGoal.value || defaultGoalId();
+    const prev = els.addGoal.value || "G03";
     els.addGoal.innerHTML = "";
     Object.values(state.goals).forEach((g) => {
       const opt = document.createElement("option");
@@ -759,7 +759,7 @@
     const commentIn = document.createElement("textarea");
     commentIn.id = "closeCommentInput";
     commentIn.rows = 2;
-    commentIn.placeholder = "Итог / комментарий (необязательно), напр. результат звонка или замера";
+    commentIn.placeholder = "Итог / комментарий (необязательно), напр. вес 80.5, талия 90";
     commentIn.value = task.close_comment || "";
 
     commentIn.addEventListener("keydown", (e) => {
@@ -991,7 +991,7 @@
 
       saving = true;
       btnCreate.disabled = true;
-      const goalId = parentTask.goal_id || defaultGoalId();
+      const goalId = parentTask.goal_id || "G03";
       const category = parentTask.category || deriveCategoryForGoal(goalId);
       try {
         const created = await api("/api/tasks", {
@@ -1076,7 +1076,7 @@
       opt.textContent = g.short;
       goalSel.appendChild(opt);
     });
-    goalSel.value = task.goal_id || defaultGoalId();
+    goalSel.value = task.goal_id || "G03";
 
     const urgLabel = document.createElement("label");
     urgLabel.className = "inline-check";
@@ -1146,14 +1146,21 @@
 
   function renderReviewTab() {
     const st = state.stats;
+    const hs = state.healthStats || {};
+    const strengthDone = Math.max(st.week_sport_strength_done ?? 0, hs.week_strength_done ?? 0);
+    const cardioDone = Math.max(st.week_sport_runs_done ?? 0, hs.week_cardio_done ?? 0);
+    const foodLabel = hs.last7_logged_days > 0 ? `${hs.last7_avg_kcal} ккал` : "нет логов";
+    const protLabel = hs.last7_logged_days > 0 ? `${hs.last7_avg_protein} г` : "—";
     els.reviewMetrics.innerHTML = "";
     const cards = [
       ["Сегодня", `${st.today_done ?? 0}/${st.today_total ?? 0}`],
       ["За 7 дней", `${st.last7_done ?? 0}/${st.last7_planned ?? 0} (${st.last7_rate ?? 0}%)`],
       ["За 14 дней", `${st.last14_done ?? 0}/${st.last14_planned ?? 0} (${st.last14_rate ?? 0}%)`],
-      ["Спорт нед.", `сил ${st.week_sport_strength_done ?? 0}/2 · бег ${st.week_sport_runs_done ?? 0}/2`],
+      ["Спорт нед.", `сил ${strengthDone}/2 · кардио ${cardioDone}/2`],
       ["Фон нед.", `${st.week_bg_share_pct ?? 0}% (≤20%)`],
       ["Переносы", `${st.total_moved ?? 0}`],
+      ["Питание 7д", foodLabel],
+      ["Белок 7д", protLabel],
     ];
     for (const [label, val] of cards) {
       const box = document.createElement("div");
@@ -1196,28 +1203,12 @@
     }
 
     els.referenceStack.innerHTML = "";
-    const defaultRefTitles = {
-      finance: "Финансы — памятка",
-      fitness: "Спорт и питание — памятка",
-      rhythm: "Ритм недели — памятка",
-    };
-    const ref = state.reference;
-    let refBlocks = [];
-    if (Array.isArray(ref)) {
-      refBlocks = ref
-        .filter((b) => b && Array.isArray(b.items))
-        .map((b) => [b.title || "Памятка", b.items]);
-    } else if (ref && typeof ref === "object") {
-      for (const [key, val] of Object.entries(ref)) {
-        if (Array.isArray(val)) {
-          refBlocks.push([defaultRefTitles[key] || key, val]);
-        } else if (val && typeof val === "object" && Array.isArray(val.items)) {
-          refBlocks.push([val.title || defaultRefTitles[key] || key, val.items]);
-        }
-      }
-    }
+    const refBlocks = [
+      ["Финансы — памятка", state.reference.finance || []],
+      ["Спорт и питание — памятка", state.reference.fitness || []],
+      ["Ритм недели — памятка", state.reference.rhythm || []],
+    ];
     for (const [heading, items] of refBlocks) {
-      if (!items.length) continue;
       const det = document.createElement("details");
       det.className = "ref-item";
       const sum = document.createElement("summary");
@@ -1241,7 +1232,13 @@
         b.classList.toggle("is-active", b === btn)
       );
       els.tabCalendar.classList.toggle("hidden", state.activeTab !== "calendar");
+      els.tabFood.classList.toggle("hidden", state.activeTab !== "food");
+      els.tabSport.classList.toggle("hidden", state.activeTab !== "sport");
       els.tabReview.classList.toggle("hidden", state.activeTab !== "review");
+      if (state.activeTab === "review") {
+        loadAll(true).catch(() => {});
+      }
+      window.LifePlanHealth?.onTabActivated?.(state.activeTab);
     });
   });
 
@@ -1259,6 +1256,7 @@
     state.closingEditOnly = false;
     renderCalendar();
     renderDayPanel();
+    window.LifePlanHealth?.onTodayClicked?.();
   });
 
   els.btnPrevMonth.addEventListener("click", () => {
@@ -1288,7 +1286,7 @@
     if (state.isSubmittingAdd) return;
     const title = els.addTitle.value.trim();
     if (!title) return;
-    const goalId = els.addGoal.value || defaultGoalId();
+    const goalId = els.addGoal.value || "G03";
     const category = deriveCategoryForGoal(goalId);
     state.isSubmittingAdd = true;
     els.btnAddSubmit.disabled = true;
@@ -1365,6 +1363,16 @@
     localStorage.setItem("lifePlanTheme", next);
     applyTheme(next);
   });
+
+  window.LifePlanApp = {
+    api,
+    showToast,
+    getToday: () => state.today,
+    reloadCalendar: () => loadAll(true),
+    formatShortDate,
+    parseIsoDate,
+    addDaysIso,
+  };
 
   loadAll(false).catch((err) => showToast(`Ошибка: ${err.message}`));
 })();

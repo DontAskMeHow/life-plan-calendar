@@ -13,6 +13,8 @@
       <div class="topbar-actions">
         <nav class="tabs" role="tablist">
           <button class="tab-btn is-active" data-tab="calendar" type="button">Календарь</button>
+          <button class="tab-btn" data-tab="food" type="button">Еда</button>
+          <button class="tab-btn" data-tab="sport" type="button">Спорт</button>
           <button class="tab-btn" data-tab="review" type="button">Темп</button>
         </nav>
         <button class="btn" id="btnToday" type="button">Сегодня</button>
@@ -65,6 +67,200 @@
       </div>
     </main>
 
+    <section id="tabFood" class="tab-panel hidden">
+      <div class="health-top-bar panel">
+        <div class="food-date-nav">
+          <button class="btn btn-icon" id="foodPrevDay" type="button" aria-label="Предыдущий день">←</button>
+          <h2 class="cal-title" id="foodDateTitle">—</h2>
+          <button class="btn btn-icon" id="foodNextDay" type="button" aria-label="Следующий день">→</button>
+          <button class="btn" id="foodTodayBtn" type="button">Сегодня</button>
+        </div>
+        <div class="food-cardio-badge hidden" id="foodCardioBadge"></div>
+      </div>
+
+      <div class="panel food-bars-panel">
+        <div class="macro-bars" id="foodBars"></div>
+      </div>
+
+      <div class="panel combo-panel">
+        <div class="section-subhead">Быстрые комбо</div>
+        <div class="combo-strip" id="comboStrip"></div>
+      </div>
+
+      <div class="health-layout">
+        <section class="panel">
+          <div class="food-filter-row">
+            <div class="chip-row" id="foodGroupChips">
+              <button class="chip-btn is-active" data-group="all" type="button">Все</button>
+              <button class="chip-btn" data-group="protein" type="button">Белок</button>
+              <button class="chip-btn" data-group="carbs" type="button">Гарниры</button>
+              <button class="chip-btn" data-group="veg" type="button">Овощи/Фрукты</button>
+              <button class="chip-btn" data-group="extras" type="button">Масла/Прочее</button>
+            </div>
+            <input type="text" id="foodSearch" placeholder="Поиск продукта...">
+          </div>
+
+          <form class="weight-box hidden" id="foodWeightBox">
+            <div class="weight-box-head">
+              <strong id="weightFoodName">—</strong>
+              <span class="muted-text" id="weightFoodMeta"></span>
+            </div>
+            <div class="weight-controls">
+              <label class="weight-input-wrap">
+                <span>Граммы:</span>
+                <input type="number" id="foodGramsInput" min="1" max="5000" step="1" required>
+              </label>
+              <div class="mult-chips">
+                <button class="chip-btn" data-mult="0.5" type="button">×0.5</button>
+                <button class="chip-btn" data-mult="1" type="button">×1</button>
+                <button class="chip-btn" data-mult="1.5" type="button">×1.5</button>
+                <button class="chip-btn" data-mult="2" type="button">×2</button>
+              </div>
+              <button class="btn btn-primary" id="btnAddFoodLog" type="submit">+ Добавить</button>
+            </div>
+            <div class="weight-preview" id="foodPreview"></div>
+          </form>
+
+          <div class="food-catalog" id="foodCatalog"></div>
+
+          <div class="food-extra-forms">
+            <details class="ref-item" id="customFoodDetails">
+              <summary>Свой разовый ввод (без справочника)</summary>
+              <form class="mini-form" id="customFoodForm">
+                <input type="text" id="customName" placeholder="Название блюда" required>
+                <div class="mini-form-grid">
+                  <input type="number" id="customKcal" placeholder="Ккал *" min="0" max="10000" required>
+                  <input type="number" id="customProtein" placeholder="Белок, г" min="0" max="1000" step="0.1">
+                  <input type="number" id="customFat" placeholder="Жиры, г" min="0" max="1000" step="0.1">
+                  <input type="number" id="customCarbs" placeholder="Углев., г" min="0" max="2000" step="0.1">
+                </div>
+                <div class="mini-form-actions">
+                  <input type="number" id="customGrams" placeholder="Вес, г (опц.)" min="1" max="5000" step="1">
+                  <button class="btn btn-primary" id="btnAddCustomLog" type="submit">Записать</button>
+                </div>
+              </form>
+            </details>
+
+            <details class="ref-item" id="newCatalogDetails">
+              <summary>+ Продукт в справочник</summary>
+              <form class="mini-form" id="newCatalogForm">
+                <div class="mini-form-grid-2">
+                  <input type="text" id="catFoodName" placeholder="Название продукта *" required>
+                  <select id="catFoodGroup">
+                    <option value="protein">Белок</option>
+                    <option value="carbs">Гарниры</option>
+                    <option value="veg">Овощи/Фрукты</option>
+                    <option value="extras">Масла/Прочее</option>
+                  </select>
+                </div>
+                <div class="mini-form-grid">
+                  <input type="number" id="catKcal100" placeholder="Ккал / 100 г *" min="0" max="1000" step="0.1" required>
+                  <input type="number" id="catProt100" placeholder="Белок / 100 г" min="0" max="100" step="0.1">
+                  <input type="number" id="catFat100" placeholder="Жир / 100 г" min="0" max="100" step="0.1">
+                  <input type="number" id="catCarb100" placeholder="Угл. / 100 г" min="0" max="100" step="0.1">
+                </div>
+                <div class="mini-form-actions">
+                  <input type="number" id="catDefGrams" placeholder="Порция, г (100)" min="1" max="2000" step="1">
+                  <input type="text" id="catUnitLabel" placeholder="Подпись (напр. 1 шт)">
+                  <button class="btn btn-primary" id="btnSaveCatalogFood" type="submit">Сохранить</button>
+                </div>
+              </form>
+            </details>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="day-header">
+            <h3 id="foodLogTitle">Съедено за день</h3>
+            <span class="day-count" id="foodLogSummary">0 ккал</span>
+          </div>
+          <div class="food-log-list" id="foodLogList"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="tabSport" class="tab-panel hidden">
+      <div class="panel">
+        <div class="review-metrics sport-metrics" id="sportSummaryCards"></div>
+      </div>
+
+      <div class="health-layout">
+        <section class="panel">
+          <div class="sport-mode-tabs">
+            <button class="chip-btn is-active" id="modeStrengthBtn" data-sport-mode="strength" type="button">Силовая</button>
+            <button class="chip-btn" id="modeCardioBtn" data-sport-mode="cardio" type="button">Кардио</button>
+          </div>
+
+          <form class="sport-form" id="strengthForm">
+            <div class="mini-form-grid-2">
+              <select id="strengthTemplateSelect"></select>
+              <input type="date" id="workoutDateStrength" required>
+            </div>
+            <div class="mini-form-grid-2">
+              <label class="field-inline">
+                <span>Длит., мин</span>
+                <input type="number" id="strengthDuration" min="1" max="300" value="40" required>
+              </label>
+              <input type="text" id="strengthNote" placeholder="Комментарий к тренировке (опц.)">
+            </div>
+            <div class="exercise-list" id="strengthExercises"></div>
+            <button class="btn btn-primary" id="btnSaveStrength" type="submit">Записать силовую</button>
+          </form>
+
+          <form class="sport-form hidden" id="cardioForm">
+            <div class="mini-form-grid-2">
+              <select id="cardioSubtype">
+                <option value="run">Бег</option>
+                <option value="bike">Велосипед</option>
+                <option value="walk">Ходьба</option>
+                <option value="other">Другое кардио</option>
+              </select>
+              <input type="date" id="workoutDateCardio" required>
+            </div>
+            <input type="text" id="cardioTitle" placeholder="Название (напр. Пробежка 5 км)" required>
+            <div class="mini-form-grid-3">
+              <label class="field-inline">
+                <span>Минуты *</span>
+                <input type="number" id="cardioDuration" min="1" max="720" value="40" required>
+              </label>
+              <label class="field-inline">
+                <span>Км (опц.)</span>
+                <input type="number" id="cardioDistance" min="0.1" max="300" step="0.1" placeholder="5.0">
+              </label>
+              <label class="field-inline">
+                <span>Ккал (оценка)</span>
+                <input type="number" id="cardioKcal" min="0" max="5000" value="400">
+              </label>
+            </div>
+            <input type="text" id="cardioNote" placeholder="Комментарий / пульс / самочувствие">
+            <button class="btn btn-primary" id="btnSaveCardio" type="submit">Записать кардио</button>
+          </form>
+        </section>
+
+        <div class="sport-right-stack">
+          <section class="panel">
+            <div class="day-header">
+              <h3>Замеры тела</h3>
+              <span class="day-count" id="measBaselineInfo"></span>
+            </div>
+            <form class="meas-form" id="measurementForm">
+              <input type="date" id="measDate" required>
+              <input type="number" id="measWeight" placeholder="Вес, кг *" min="30" max="250" step="0.1" required>
+              <input type="number" id="measWaist" placeholder="Талия, см" min="40" max="200" step="0.5">
+              <input type="text" id="measNote" placeholder="Заметка">
+              <button class="btn btn-primary" id="btnSaveMeasurement" type="submit">Записать</button>
+            </form>
+            <div class="meas-list" id="measurementList"></div>
+          </section>
+
+          <section class="panel">
+            <h3>История тренировок</h3>
+            <div class="workout-history" id="workoutHistory"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
     <section id="tabReview" class="tab-panel hidden">
       <div class="review-layout">
         <div class="panel">
@@ -93,5 +289,6 @@
 
   <div class="toast hidden" id="toast"></div>
   <script src="/static/app.js"></script>
+  <script src="/static/health.js"></script>
 </body>
 </html>

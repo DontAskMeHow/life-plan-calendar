@@ -1,10 +1,9 @@
+import http.client
 import json
 import sys
 import tempfile
 import threading
 import unittest
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +16,10 @@ class TestLifePlanCalendarAPI(unittest.TestCase):
     def setUp(self) -> None:
         self.tmpdir = tempfile.TemporaryDirectory()
         self.data_path = Path(self.tmpdir.name) / "calendar.json"
-        server.DATA_PATH = self.data_path
+        self._orig_data = server.PATHS.data
+        self._orig_health = server.PATHS.health
+        server.PATHS.data = self.data_path
+        server.PATHS.health = self.data_path.with_name("health.json")
         server.ensure_data_file(self.data_path)
         self.httpd = server.ReusableThreadingHTTPServer(("127.0.0.1", 0), server.LifePlanHandler)
         self.port = self.httpd.server_address[1]
@@ -28,17 +30,21 @@ class TestLifePlanCalendarAPI(unittest.TestCase):
     def tearDown(self) -> None:
         self.httpd.shutdown()
         self.httpd.server_close()
+        server.PATHS.data = self._orig_data
+        server.PATHS.health = self._orig_health
         self.tmpdir.cleanup()
 
     def _req(self, path: str, method: str = "GET", body: dict | None = None) -> tuple[int, dict]:
-        data = None
-        headers = {}
-        if body is not None:
-            data = json.dumps(body).encode("utf-8")
-            headers["Content-Type"] = "application/json"
-        req = urllib.request.Request(f"{self.base}{path}", data=data, headers=headers, method=method)
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            return resp.status, json.loads(resp.read().decode("utf-8"))
+        data = None if body is None else json.dumps(body).encode("utf-8")
+        headers = {"Content-Type": "application/json"} if data is not None else {}
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            conn.request(method, path, body=data, headers=headers)
+            resp = conn.getresponse()
+            raw = resp.read().decode("utf-8")
+            return resp.status, json.loads(raw)
+        finally:
+            conn.close()
 
     def test_auto_init_shifts_anchor_date_to_today(self) -> None:
         self.assertTrue(self.data_path.exists())
@@ -131,9 +137,7 @@ class TestLifePlanCalendarAPI(unittest.TestCase):
         self.assertEqual(code, 201)
         tid = created["task"]["id"]
 
-        code, carried = self._req(
-            "/api/tasks/carry-overdue", "POST", {"target_date": today_s}
-        )
+        code, carried = self._req("/api/tasks/carry-overdue", "POST", {"target_date": today_s})
         self.assertEqual(code, 200)
         self.assertGreaterEqual(carried["moved"], 1)
 
